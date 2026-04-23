@@ -2,7 +2,8 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { Menu, X, ShieldCheck } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
+import Logo from '@/components/logo'
 
 const links = [
   { href: '/', label: 'Home' },
@@ -23,9 +24,7 @@ export default function SiteNav() {
     <header className="sticky top-0 z-50 backdrop-blur-xl bg-[#0A0A0C]/70 border-b border-white/5">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="relative w-8 h-8 rounded-lg bg-gradient-to-br from-[#4F8EF7] to-[#9B59F5] flex items-center justify-center shadow-lg shadow-violet-500/20">
-            <ShieldCheck className="w-4 h-4 text-white" strokeWidth={2.5} />
-          </div>
+          <Logo className="w-8 h-8 drop-shadow-[0_0_12px_rgba(155,89,245,0.35)] transition-transform group-hover:scale-105" />
           <span className="text-[15px] font-semibold tracking-tight">Security<span className="gradient-text">Secrets</span></span>
         </Link>
 

@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { ShieldCheck, Linkedin, Mail, Github } from 'lucide-react'
+import { Linkedin, Mail, Github } from 'lucide-react'
+import Logo from '@/components/logo'
 
 export default function SiteFooter() {
   return (
@@ -7,9 +8,7 @@ export default function SiteFooter() {
       <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 grid gap-10 md:grid-cols-4">
         <div className="md:col-span-2">
           <div className="flex items-center gap-2.5 mb-3">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#4F8EF7] to-[#9B59F5] flex items-center justify-center">
-              <ShieldCheck className="w-4 h-4 text-white" strokeWidth={2.5} />
-            </div>
+            <Logo className="w-8 h-8" />
             <span className="text-[15px] font-semibold tracking-tight">Security<span className="gradient-text">Secrets</span></span>
           </div>
           <p className="text-sm text-slate-400 max-w-sm leading-relaxed">Decoding Cyber Threats. Simplifying Security. A place for SOC insights, beginner-friendly guides, and structured learning paths.</p>
