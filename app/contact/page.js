@@ -5,6 +5,11 @@ import { Linkedin, Mail, Github, Twitter, MapPin } from 'lucide-react'
 
 export const metadata = { title: 'Contact — Security Secrets' }
 
+const EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@securitysecrets.in'
+const LINKEDIN = process.env.NEXT_PUBLIC_LINKEDIN_URL || 'https://linkedin.com'
+const GITHUB = process.env.NEXT_PUBLIC_GITHUB_URL || 'https://github.com'
+const TWITTER = process.env.NEXT_PUBLIC_TWITTER_URL || 'https://twitter.com'
+
 export default function ContactPage() {
   return (
     <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-10 pb-20">
@@ -20,19 +25,19 @@ export default function ContactPage() {
         </BentoCard>
 
         <div className="col-span-12 lg:col-span-4 grid gap-4">
-          <BentoCard href="mailto:hello@securitysecrets.in" className="fade-in-up delay-200" topGradient>
+          <BentoCard href={`mailto:${EMAIL}`} className="fade-in-up delay-200" topGradient>
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#4F8EF7] to-[#9B59F5] flex items-center justify-center">
                 <Mail className="w-4 h-4 text-white" />
               </div>
               <div>
                 <div className="text-sm font-medium text-white">Email</div>
-                <div className="text-xs text-slate-400 mt-0.5">hello@securitysecrets.in</div>
+                <div className="text-xs text-slate-400 mt-0.5">{EMAIL}</div>
               </div>
             </div>
           </BentoCard>
 
-          <BentoCard href="https://linkedin.com" className="fade-in-up delay-300">
+          <BentoCard href={LINKEDIN} className="fade-in-up delay-300">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-400/30 flex items-center justify-center">
                 <Linkedin className="w-4 h-4 text-blue-300" />
@@ -45,11 +50,11 @@ export default function ContactPage() {
           </BentoCard>
 
           <div className="grid grid-cols-2 gap-4">
-            <BentoCard href="https://github.com" className="fade-in-up delay-400">
+            <BentoCard href={GITHUB} className="fade-in-up delay-400">
               <Github className="w-4 h-4 text-slate-300 mb-2" />
               <div className="text-xs text-slate-400">GitHub</div>
             </BentoCard>
-            <BentoCard href="https://twitter.com" className="fade-in-up delay-400">
+            <BentoCard href={TWITTER} className="fade-in-up delay-400">
               <Twitter className="w-4 h-4 text-slate-300 mb-2" />
               <div className="text-xs text-slate-400">Twitter / X</div>
             </BentoCard>

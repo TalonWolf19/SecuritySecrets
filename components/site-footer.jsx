@@ -2,6 +2,9 @@ import Link from 'next/link'
 import { Linkedin, Mail, Github } from 'lucide-react'
 import Logo from '@/components/logo'
 
+const LINKEDIN = process.env.NEXT_PUBLIC_LINKEDIN_URL || 'https://linkedin.com'
+const GITHUB = process.env.NEXT_PUBLIC_GITHUB_URL || 'https://github.com'
+
 export default function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-white/5">
@@ -25,8 +28,8 @@ export default function SiteFooter() {
         <div>
           <div className="text-xs uppercase tracking-wider text-slate-500 mb-3">Connect</div>
           <div className="flex items-center gap-3">
-            <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="w-9 h-9 rounded-full border border-white/10 hover:border-violet-400/40 hover:bg-white/5 flex items-center justify-center transition"><Linkedin className="w-4 h-4" /></a>
-            <a href="https://github.com" target="_blank" rel="noreferrer" className="w-9 h-9 rounded-full border border-white/10 hover:border-violet-400/40 hover:bg-white/5 flex items-center justify-center transition"><Github className="w-4 h-4" /></a>
+            <a href={LINKEDIN} target="_blank" rel="noreferrer" className="w-9 h-9 rounded-full border border-white/10 hover:border-violet-400/40 hover:bg-white/5 flex items-center justify-center transition"><Linkedin className="w-4 h-4" /></a>
+            <a href={GITHUB} target="_blank" rel="noreferrer" className="w-9 h-9 rounded-full border border-white/10 hover:border-violet-400/40 hover:bg-white/5 flex items-center justify-center transition"><Github className="w-4 h-4" /></a>
             <Link href="/contact" className="w-9 h-9 rounded-full border border-white/10 hover:border-violet-400/40 hover:bg-white/5 flex items-center justify-center transition"><Mail className="w-4 h-4" /></Link>
           </div>
         </div>
