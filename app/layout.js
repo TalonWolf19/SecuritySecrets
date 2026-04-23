@@ -10,14 +10,16 @@ const sora = Sora({
   display: 'swap',
 })
 
+const SITE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://securitysecrets.in'
+
 export const metadata = {
   title: 'Security Secrets — Decoding Cyber Threats. Simplifying Security.',
   description: 'Cybersecurity blog, portfolio, and learning paths by a practicing Security Operations Analyst. Beginner-friendly security content and SOC insights.',
-  metadataBase: new URL('https://securitysecrets.in'),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     title: 'Security Secrets',
     description: 'Decoding Cyber Threats. Simplifying Security.',
-    url: 'https://securitysecrets.in',
+    url: SITE_URL,
     siteName: 'Security Secrets',
     type: 'website',
   },
