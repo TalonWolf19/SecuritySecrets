@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Linkedin, Mail, Github } from 'lucide-react'
+import { Linkedin, Mail, Github, Rss } from 'lucide-react'
 import Logo from '@/components/logo'
 
 const LINKEDIN = process.env.NEXT_PUBLIC_LINKEDIN_URL || 'https://linkedin.com'
@@ -30,6 +30,7 @@ export default function SiteFooter() {
           <div className="flex items-center gap-3">
             <a href={LINKEDIN} target="_blank" rel="noreferrer" className="w-9 h-9 rounded-full border border-white/10 hover:border-violet-400/40 hover:bg-white/5 flex items-center justify-center transition"><Linkedin className="w-4 h-4" /></a>
             <a href={GITHUB} target="_blank" rel="noreferrer" className="w-9 h-9 rounded-full border border-white/10 hover:border-violet-400/40 hover:bg-white/5 flex items-center justify-center transition"><Github className="w-4 h-4" /></a>
+            <a href="/rss.xml" target="_blank" rel="noreferrer" aria-label="RSS feed" className="w-9 h-9 rounded-full border border-white/10 hover:border-orange-400/40 hover:bg-white/5 flex items-center justify-center transition"><Rss className="w-4 h-4" /></a>
             <Link href="/contact" className="w-9 h-9 rounded-full border border-white/10 hover:border-violet-400/40 hover:bg-white/5 flex items-center justify-center transition"><Mail className="w-4 h-4" /></Link>
           </div>
         </div>

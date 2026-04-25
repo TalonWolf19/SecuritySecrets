@@ -35,6 +35,7 @@ export default function RootLayout({ children }) {
     <html lang="en" className={`dark ${sora.variable}`}>
       <head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="alternate" type="application/rss+xml" title="Security Secrets — Blog RSS" href="/rss.xml" />
         <script dangerouslySetInnerHTML={{__html:'window.addEventListener("error",function(e){if(e.error instanceof DOMException&&e.error.name==="DataCloneError"&&e.message&&e.message.includes("PerformanceServerTiming")){e.stopImmediatePropagation();e.preventDefault()}},true);'}} />
       </head>
       <body className="font-sora bg-[#0A0A0C] text-slate-100 antialiased selection:bg-violet-500/30 selection:text-white">
