@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { MongoClient } from 'mongodb'
 import { v4 as uuidv4 } from 'uuid'
+import { sendContactEmails } from '@/lib/email'
 
 let cachedClient = null
 async function getDb() {
@@ -54,7 +55,23 @@ export async function POST(req) {
         createdAt: new Date().toISOString(),
       }
       await db.collection('contact_messages').insertOne(doc)
-      return json({ ok: true, id: doc.id })
+
+      // Fire off notification + auto-reply via Resend. Non-fatal if email fails —
+      // message is already saved in DB, so nothing is lost.
+      let email_result = { notified: false, autoReplied: false, errors: [] }
+      try {
+        email_result = await sendContactEmails({ name, email, subject, message })
+      } catch (e) {
+        console.error('sendContactEmails threw', e)
+        email_result.errors.push(String(e?.message || e))
+      }
+      if (email_result.errors.length) {
+        await db.collection('contact_messages').updateOne(
+          { id: doc.id },
+          { $set: { email_errors: email_result.errors, email_sent: email_result.notified } }
+        )
+      }
+      return json({ ok: true, id: doc.id, email: email_result })
     }
 
     if (parts[0] === 'newsletter') {
