@@ -15,10 +15,12 @@ function splitClasses(cls = '') {
   return { outer: outer.join(' '), inner: inner.join(' ') }
 }
 
+// Editorial redesign: a ruled block on the page. `topGradient` is accepted for compatibility and ignored.
+// eslint-disable-next-line no-unused-vars
 export default function BentoCard({ href, className, children, padding = 'p-6 sm:p-7', topGradient = false, ...rest }) {
   const { outer, inner } = splitClasses(className)
   const cardInner = (
-    <div className={cn('bento-card h-full w-full', topGradient && 'gradient-border-top', padding, inner)} {...rest}>
+    <div className={cn('bento-card h-full w-full', padding, inner)} {...rest}>
       {children}
     </div>
   )

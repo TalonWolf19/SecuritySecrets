@@ -1,72 +1,64 @@
-import BentoCard from '@/components/bento-card'
-import { Pill } from '@/components/pill'
+import { Linkedin, Mail, Github, Twitter, MapPin, ArrowUpRight } from 'lucide-react'
 import ContactForm from './contact-form'
-import { Linkedin, Mail, Github, Twitter, MapPin } from 'lucide-react'
+import PageHeader from '@/components/page-header'
+import { SOCIAL } from '@/lib/site'
 
-export const metadata = { title: 'Contact — Security Secrets' }
+export const metadata = {
+  title: 'Contact',
+  description: 'Work, speaking, collaborations, or a good security question: get in touch.',
+  alternates: { canonical: '/contact' },
+}
 
-const EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@securitysecrets.in'
-const LINKEDIN = process.env.NEXT_PUBLIC_LINKEDIN_URL || 'https://linkedin.com'
-const GITHUB = process.env.NEXT_PUBLIC_GITHUB_URL || 'https://github.com'
-const TWITTER = process.env.NEXT_PUBLIC_TWITTER_URL || 'https://twitter.com'
+const channels = [
+  { href: `mailto:${SOCIAL.email}`, icon: Mail, label: 'Email', detail: SOCIAL.email },
+  { href: SOCIAL.linkedin, icon: Linkedin, label: 'LinkedIn', detail: 'Connect professionally', external: true },
+  { href: SOCIAL.github, icon: Github, label: 'GitHub', detail: 'Code and detections', external: true },
+  { href: SOCIAL.twitter, icon: Twitter, label: 'Twitter / X', detail: 'Short takes', external: true },
+]
 
 export default function ContactPage() {
   return (
-    <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-10 pb-20">
-      <header className="mb-10 fade-in-up">
-        <Pill variant="accent" className="mb-4">Contact</Pill>
-        <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-white">Let's talk <span className="gradient-text">security.</span></h1>
-        <p className="text-slate-400 mt-3 max-w-2xl">Work, speaking, collaborations, or just a good security question — drop a note.</p>
-      </header>
+    <>
+      <PageHeader
+        glow="signal"
+        kicker="Contact"
+        title="Let's talk security."
+        intro="Work, speaking, collaborations, or just a good security question: drop a note."
+      />
 
-      <div className="grid grid-cols-12 gap-4">
-        <BentoCard className="col-span-12 lg:col-span-8 fade-in-up delay-100" padding="p-7 sm:p-10">
+      <div className="container-x grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+        <div className="reveal glass rounded-3xl p-6 sm:p-10">
           <ContactForm />
-        </BentoCard>
-
-        <div className="col-span-12 lg:col-span-4 grid gap-4">
-          <BentoCard href={`mailto:${EMAIL}`} className="fade-in-up delay-200" topGradient>
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#4F8EF7] to-[#9B59F5] flex items-center justify-center">
-                <Mail className="w-4 h-4 text-white" />
-              </div>
-              <div>
-                <div className="text-sm font-medium text-white">Email</div>
-                <div className="text-xs text-slate-400 mt-0.5">{EMAIL}</div>
-              </div>
-            </div>
-          </BentoCard>
-
-          <BentoCard href={LINKEDIN} className="fade-in-up delay-300">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-400/30 flex items-center justify-center">
-                <Linkedin className="w-4 h-4 text-blue-300" />
-              </div>
-              <div>
-                <div className="text-sm font-medium text-white">LinkedIn</div>
-                <div className="text-xs text-slate-400 mt-0.5">Connect professionally</div>
-              </div>
-            </div>
-          </BentoCard>
-
-          <div className="grid grid-cols-2 gap-4">
-            <BentoCard href={GITHUB} className="fade-in-up delay-400">
-              <Github className="w-4 h-4 text-slate-300 mb-2" />
-              <div className="text-xs text-slate-400">GitHub</div>
-            </BentoCard>
-            <BentoCard href={TWITTER} className="fade-in-up delay-400">
-              <Twitter className="w-4 h-4 text-slate-300 mb-2" />
-              <div className="text-xs text-slate-400">Twitter / X</div>
-            </BentoCard>
-          </div>
-
-          <BentoCard className="fade-in-up delay-500">
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <MapPin className="w-3.5 h-3.5" /> India · remote-friendly · GMT+5:30
-            </div>
-          </BentoCard>
         </div>
+
+        <aside className="reveal" style={{ '--d': '100ms' }} aria-labelledby="elsewhere-h">
+          <h2 id="elsewhere-h" className="label">Elsewhere</h2>
+          <ul className="mt-5 grid gap-3">
+            {channels.map(({ href, icon: Icon, label, detail, external }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                  className="group flex items-center gap-4 rounded-2xl border border-line bg-deep/70 p-4 hover:border-signal/40 transition-colors"
+                >
+                  <span className="w-11 h-11 shrink-0 rounded-xl border border-line bg-surface flex items-center justify-center text-dim group-hover:text-signal group-hover:border-signal/40 transition-colors">
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display font-semibold group-hover:text-signal transition-colors">{label}</span>
+                    <span className="block font-mono text-xs text-dim break-words">{detail}</span>
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-dim group-hover:text-signal transition-colors" aria-hidden="true" />
+                  {external && <span className="sr-only">(opens in a new tab)</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 inline-flex items-center gap-2 font-mono text-xs text-dim">
+            <MapPin className="w-4 h-4 text-signal" aria-hidden="true" /> India · remote-friendly · GMT+5:30
+          </p>
+        </aside>
       </div>
-    </div>
+    </>
   )
 }

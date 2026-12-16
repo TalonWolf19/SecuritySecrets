@@ -1,52 +1,75 @@
 import './globals.css'
-import { Sora } from 'next/font/google'
+import { Space_Grotesk, Inter, JetBrains_Mono } from 'next/font/google'
 import SiteNav from '@/components/site-nav'
 import SiteFooter from '@/components/site-footer'
+import RevealObserver from '@/components/reveal-observer'
+import JsonLd from '@/components/json-ld'
+import { SITE_URL, SITE_NAME, SITE_TAGLINE, SITE_DESCRIPTION, AUTHOR, SOCIAL } from '@/lib/site'
 
-const sora = Sora({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800'],
-  variable: '--font-sora',
-  display: 'swap',
-})
-
-const SITE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://securitysecrets.in'
+const display = Space_Grotesk({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-space-grotesk', display: 'swap' })
+const sans = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
+const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-jetbrains-mono', display: 'swap' })
 
 export const metadata = {
-  title: 'Security Secrets — Decoding Cyber Threats. Simplifying Security.',
-  description: 'Cybersecurity blog, portfolio, and learning paths by a practicing Security Operations Analyst. Beginner-friendly security content and SOC insights.',
   metadataBase: new URL(SITE_URL),
+  title: { default: `${SITE_NAME} — ${SITE_TAGLINE}`, template: `%s — ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  authors: [{ name: AUTHOR.name, url: AUTHOR.url }],
+  creator: AUTHOR.name,
+  alternates: { canonical: '/', types: { 'application/rss+xml': '/rss.xml' } },
   openGraph: {
-    title: 'Security Secrets',
-    description: 'Decoding Cyber Threats. Simplifying Security.',
+    title: SITE_NAME,
+    description: SITE_TAGLINE,
     url: SITE_URL,
-    siteName: 'Security Secrets',
+    siteName: SITE_NAME,
     type: 'website',
+    locale: 'en_US',
   },
-  icons: {
-    icon: [
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-    ],
-  },
+  twitter: { card: 'summary_large_image', title: SITE_NAME, description: SITE_TAGLINE },
+  icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }] },
+}
+
+export const viewport = { themeColor: '#050816', colorScheme: 'dark' }
+
+const siteJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      publisher: { '@id': `${SITE_URL}/#person` },
+      inLanguage: 'en',
+    },
+    {
+      '@type': 'Person',
+      '@id': `${SITE_URL}/#person`,
+      name: AUTHOR.name,
+      jobTitle: AUTHOR.role,
+      url: AUTHOR.url,
+      sameAs: [SOCIAL.linkedin, SOCIAL.github].filter((u) => u && !/^https:\/\/(www\.)?(linkedin|github)\.com\/?$/.test(u)),
+      knowsAbout: ['Security Operations', 'Threat Hunting', 'Detection Engineering', 'Incident Response', 'SIEM', 'Splunk', 'Microsoft Sentinel', 'KQL', 'MITRE ATT&CK'],
+    },
+  ],
 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`dark ${sora.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="alternate" type="application/rss+xml" title="Security Secrets — Blog RSS" href="/rss.xml" />
+        {/* Marks that JS is running so scroll reveals can start hidden; without JS everything stays visible. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <script dangerouslySetInnerHTML={{__html:'window.addEventListener("error",function(e){if(e.error instanceof DOMException&&e.error.name==="DataCloneError"&&e.message&&e.message.includes("PerformanceServerTiming")){e.stopImmediatePropagation();e.preventDefault()}},true);'}} />
+        <JsonLd data={siteJsonLd} />
       </head>
-      <body className="font-sora bg-[#0A0A0C] text-slate-100 antialiased selection:bg-violet-500/30 selection:text-white">
-        <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-          <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[600px] w-[900px] rounded-full bg-violet-600/20 blur-[140px]" />
-          <div className="absolute bottom-[-200px] right-[-100px] h-[500px] w-[600px] rounded-full bg-blue-500/15 blur-[140px]" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(79,142,247,0.08),transparent_50%)]" />
-        </div>
+      <body>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-signal focus:text-void focus:px-4 focus:py-2 focus:font-medium">Skip to content</a>
         <SiteNav />
-        <main className="relative">{children}</main>
+        <main id="main" className="relative">{children}</main>
         <SiteFooter />
+        <RevealObserver />
       </body>
     </html>
   )

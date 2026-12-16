@@ -1,47 +1,70 @@
-import BentoCard from '@/components/bento-card'
+import Link from 'next/link'
+import { ArrowUpRight } from 'lucide-react'
 import { Pill } from '@/components/pill'
+import PageHeader from '@/components/page-header'
 import { getAllProjects } from '@/lib/content'
-import { ArrowUpRight, FolderGit2 } from 'lucide-react'
 
-export const metadata = { title: 'Portfolio — Security Secrets' }
+export const metadata = {
+  title: 'Portfolio',
+  description: 'Threat hunts, detection engineering, incident analysis and SOC tooling: real work from security operations.',
+  alternates: { canonical: '/portfolio' },
+}
+
+const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '')
 
 export default function PortfolioPage() {
   const projects = getAllProjects()
 
   return (
-    <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-10 pb-20">
-      <header className="mb-10 fade-in-up">
-        <Pill variant="accent" className="mb-4"><FolderGit2 className="w-3 h-3" /> Portfolio</Pill>
-        <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-white">My work, <span className="gradient-text">in the field.</span></h1>
-        <p className="text-slate-400 mt-3 max-w-2xl">Threat hunts, detection engineering, incident analysis, and SOC tooling — real work from the trenches of security operations.</p>
-      </header>
+    <>
+      <PageHeader
+        glow="signal"
+        kicker="Portfolio"
+        title="My work, in the field."
+        intro="Threat hunts, detection engineering, incident analysis and SOC tooling: real work from security operations."
+      />
 
-      <div className="grid grid-cols-12 auto-rows-[minmax(200px,auto)] gap-4">
-        {projects.map((p, i) => {
-          const isFeatured = p.featured && i === 0
-          const size = isFeatured
-            ? 'col-span-12 lg:col-span-8 lg:row-span-2'
-            : 'col-span-12 sm:col-span-6 lg:col-span-4'
-          return (
-            <BentoCard key={p.slug} href={`/portfolio/${p.slug}`} className={`${size} fade-in-up delay-${Math.min(i, 5) * 100}`}>
-              <div className={`absolute inset-x-0 top-0 h-40 bg-gradient-to-br ${p.gradient} opacity-80`} />
-              <div className={`absolute inset-0 bg-gradient-to-t from-[#0A0A0C] via-[#0A0A0C]/70 to-transparent`} />
-              <div className="relative h-full flex flex-col">
-                <div className="flex justify-end"><ArrowUpRight className="w-4 h-4 text-white/60" /></div>
-                <div className="mt-auto">
-                  <h3 className={`font-semibold text-white leading-tight ${isFeatured ? 'text-2xl sm:text-3xl' : 'text-lg'}`}>{p.title}</h3>
-                  <p className={`text-slate-400 mt-3 leading-relaxed ${isFeatured ? 'text-base line-clamp-4' : 'text-sm line-clamp-3'}`}>{p.description}</p>
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {p.tags?.slice(0, isFeatured ? 6 : 3).map((t) => (
-                      <Pill key={t} variant="glow">{t}</Pill>
-                    ))}
+      <div className="container-x">
+        {projects.length === 0 ? (
+          <p className="glass rounded-3xl py-16 text-center text-lg text-dim">Case studies are being written up. Check back soon.</p>
+        ) : (
+          <ol className="grid gap-5">
+            {projects.map((p, i) => (
+              <li key={p.slug} className="reveal" style={{ '--d': `${i * 80}ms` }}>
+                <Link
+                  href={`/portfolio/${p.slug}`}
+                  className="group relative grid gap-6 rounded-3xl border border-line bg-deep/70 p-6 sm:p-8 md:grid-cols-[4.5rem_1fr_1fr] md:gap-8 hover:border-signal/40 transition-colors overflow-hidden"
+                >
+                  <div className="absolute inset-0 grid-fade opacity-0 group-hover:opacity-40 transition-opacity duration-500" aria-hidden="true" />
+                  <div className="relative">
+                    <span className="font-mono text-sm text-signal" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                    <p className="mt-1 font-mono text-xs text-dim">{fmt(p.date)}</p>
                   </div>
-                </div>
-              </div>
-            </BentoCard>
-          )
-        })}
+                  <div className="relative">
+                    <h2 className="font-display text-2xl sm:text-[28px] font-semibold leading-tight group-hover:text-signal transition-colors">{p.title}</h2>
+                    {p.tags?.length > 0 && (
+                      <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Tags">
+                        {p.tags.slice(0, 4).map((t) => (<li key={t}><Pill>{t}</Pill></li>))}
+                      </ul>
+                    )}
+                  </div>
+                  <div className="relative flex flex-col">
+                    <p className="text-dim leading-relaxed">{p.description}</p>
+                    {p.techniques.length > 0 && (
+                      <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="MITRE ATT&CK techniques">
+                        {p.techniques.map((t) => <li key={t.id}><Pill variant="pulse">{t.id}</Pill></li>)}
+                      </ul>
+                    )}
+                    <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-fg group-hover:text-signal transition-colors">
+                      Read the case study <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
-    </div>
+    </>
   )
 }

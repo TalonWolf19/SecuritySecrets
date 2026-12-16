@@ -1,44 +1,52 @@
 import Link from 'next/link'
 import { Linkedin, Mail, Github, Rss } from 'lucide-react'
 import Logo from '@/components/logo'
+import { SOCIAL, SITE_TAGLINE } from '@/lib/site'
 
-const LINKEDIN = process.env.NEXT_PUBLIC_LINKEDIN_URL || 'https://linkedin.com'
-const GITHUB = process.env.NEXT_PUBLIC_GITHUB_URL || 'https://github.com'
+const icon = 'w-11 h-11 rounded-full border border-line flex items-center justify-center text-dim hover:text-signal hover:border-signal/50 transition-colors'
+
+const columns = [
+  { title: 'Learn', links: [['/learning-paths', 'Learning Paths'], ['/learning-paths#fundamentals', 'Fundamentals'], ['/learning-paths#soc-analyst', 'SOC Analyst'], ['/learning-paths#cloud-security', 'Cloud Security']] },
+  { title: 'Read', links: [['/blog', 'Security Research'], ['/portfolio', 'Portfolio'], ['/rss.xml', 'RSS feed']] },
+  { title: 'About', links: [['/about', 'About Abhijit'], ['/contact', 'Contact']] },
+]
 
 export default function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-white/5">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 grid gap-10 md:grid-cols-4">
-        <div className="md:col-span-2">
-          <div className="flex items-center gap-2.5 mb-3">
-            <Logo className="w-8 h-8" />
-            <span className="text-[15px] font-semibold tracking-tight">Security<span className="gradient-text">Secrets</span></span>
-          </div>
-          <p className="text-sm text-slate-400 max-w-sm leading-relaxed">Decoding Cyber Threats. Simplifying Security. A place for SOC insights, beginner-friendly guides, and structured learning paths.</p>
-        </div>
+    <footer className="relative mt-24 border-t border-line bg-deep">
+      <div className="container-x py-16 grid gap-12 lg:grid-cols-[1.4fr_2fr]">
         <div>
-          <div className="text-xs uppercase tracking-wider text-slate-500 mb-3">Explore</div>
-          <div className="flex flex-col gap-2 text-sm text-slate-300">
-            <Link href="/blog" className="hover:text-white">Blog</Link>
-            <Link href="/portfolio" className="hover:text-white">Portfolio</Link>
-            <Link href="/learning-paths" className="hover:text-white">Learning Paths</Link>
-            <Link href="/about" className="hover:text-white">About</Link>
+          <div className="flex items-center gap-2.5 mb-4">
+            <Logo className="w-8 h-8" title="" />
+            <span className="font-display text-lg font-semibold">Security Secrets</span>
+          </div>
+          <p className="text-dim max-w-sm">{SITE_TAGLINE} Plain-English security, real SOC insight and structured routes into the field.</p>
+          <div className="mt-6 flex items-center gap-2">
+            <a href={SOCIAL.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className={icon}><Linkedin className="w-4 h-4" /></a>
+            <a href={SOCIAL.github} target="_blank" rel="noreferrer" aria-label="GitHub" className={icon}><Github className="w-4 h-4" /></a>
+            <a href="/rss.xml" aria-label="RSS feed" className={icon}><Rss className="w-4 h-4" /></a>
+            <Link href="/contact" aria-label="Contact" className={icon}><Mail className="w-4 h-4" /></Link>
           </div>
         </div>
-        <div>
-          <div className="text-xs uppercase tracking-wider text-slate-500 mb-3">Connect</div>
-          <div className="flex items-center gap-3">
-            <a href={LINKEDIN} target="_blank" rel="noreferrer" className="w-9 h-9 rounded-full border border-white/10 hover:border-violet-400/40 hover:bg-white/5 flex items-center justify-center transition"><Linkedin className="w-4 h-4" /></a>
-            <a href={GITHUB} target="_blank" rel="noreferrer" className="w-9 h-9 rounded-full border border-white/10 hover:border-violet-400/40 hover:bg-white/5 flex items-center justify-center transition"><Github className="w-4 h-4" /></a>
-            <a href="/rss.xml" target="_blank" rel="noreferrer" aria-label="RSS feed" className="w-9 h-9 rounded-full border border-white/10 hover:border-orange-400/40 hover:bg-white/5 flex items-center justify-center transition"><Rss className="w-4 h-4" /></a>
-            <Link href="/contact" className="w-9 h-9 rounded-full border border-white/10 hover:border-violet-400/40 hover:bg-white/5 flex items-center justify-center transition"><Mail className="w-4 h-4" /></Link>
-          </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-8">
+          {columns.map((c) => (
+            <nav key={c.title} aria-label={c.title}>
+              <h2 className="label mb-4">{c.title}</h2>
+              <ul className="space-y-1">
+                {c.links.map(([href, label]) => (
+                  <li key={href}>
+                    <Link href={href} className="inline-flex min-h-9 items-center text-[15px] text-fg/85 hover:text-signal transition-colors">{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
       </div>
-      <div className="border-t border-white/5">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <div>© {new Date().getFullYear()} securitysecrets.in — built with care.</div>
-          <div>Decoding Cyber Threats. Simplifying Security.</div>
+      <div className="border-t border-line">
+        <div className="container-x py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-dim">
+          <p>© {new Date().getFullYear()} Abhijit Singh · securitysecrets.in</p>
+          <p className="font-mono text-[13px]">{SITE_TAGLINE}</p>
         </div>
       </div>
     </footer>
