@@ -75,7 +75,7 @@ function Network({ pointer }) {
       const mid = a.clone().add(b).multiplyScalar(0.5)
       mid.setLength(R + a.distanceTo(b) * 0.38)
       const curve = new THREE.QuadraticBezierCurve3(a, mid, b)
-      arcs.push({ curve, points: curve.getPoints(48), color: rand() > 0.75 ? VIOLET : CYAN })
+      arcs.push({ curve, positions: new Float32Array(curve.getPoints(48).flatMap((p) => [p.x, p.y, p.z])), color: rand() > 0.75 ? VIOLET : CYAN })
     }
     const packetData = arcs.map((_, i) => ({ arc: i, t: rand(), speed: 0.12 + rand() * 0.18 }))
     return { dots, nodes: { pos: nodes, col: nodeCol }, arcs, packetData }
@@ -104,15 +104,15 @@ function Network({ pointer }) {
 
   return (
     <group ref={group} rotation={[0.35, 0, 0.12]}>
-      {/* Dark core hides the far side so the sphere reads as solid */}
-      <mesh>
+      {/* Dark core hides the far side so the sphere reads as solid. It must draw first, or it covers the near dots. */}
+      <mesh renderOrder={-1}>
         <sphereGeometry args={[R * 0.985, 64, 64]} />
         <meshBasicMaterial color="#081229" transparent opacity={0.92} />
       </mesh>
 
       <points>
         <bufferGeometry>
-          <bufferAttribute attach="attributes-position" count={dots.length / 3} array={dots} itemSize={3} />
+          <bufferAttribute attach="attributes-position" args={[dots, 3]} />
         </bufferGeometry>
         <pointsMaterial size={0.022} color="#7FA3D6" transparent opacity={0.85} sizeAttenuation depthWrite={false} />
       </points>
@@ -120,7 +120,7 @@ function Network({ pointer }) {
       {arcs.map((a, i) => (
         <line key={i}>
           <bufferGeometry>
-            <bufferAttribute attach="attributes-position" count={a.points.length} array={new Float32Array(a.points.flatMap((p) => [p.x, p.y, p.z]))} itemSize={3} />
+            <bufferAttribute attach="attributes-position" args={[a.positions, 3]} />
           </bufferGeometry>
           <lineBasicMaterial color={a.color} transparent opacity={0.32} blending={THREE.AdditiveBlending} depthWrite={false} />
         </line>
@@ -128,15 +128,15 @@ function Network({ pointer }) {
 
       <points>
         <bufferGeometry>
-          <bufferAttribute attach="attributes-position" count={nodes.pos.length / 3} array={nodes.pos} itemSize={3} />
-          <bufferAttribute attach="attributes-color" count={nodes.col.length / 3} array={nodes.col} itemSize={3} />
+          <bufferAttribute attach="attributes-position" args={[nodes.pos, 3]} />
+          <bufferAttribute attach="attributes-color" args={[nodes.col, 3]} />
         </bufferGeometry>
         <pointsMaterial size={0.16} map={tex} vertexColors transparent blending={THREE.AdditiveBlending} depthWrite={false} sizeAttenuation />
       </points>
 
       <points ref={packets}>
         <bufferGeometry>
-          <bufferAttribute attach="attributes-position" count={packetPos.length / 3} array={packetPos} itemSize={3} />
+          <bufferAttribute attach="attributes-position" args={[packetPos, 3]} />
         </bufferGeometry>
         <pointsMaterial size={0.09} map={tex} color="#BFF9FF" transparent blending={THREE.AdditiveBlending} depthWrite={false} sizeAttenuation />
       </points>

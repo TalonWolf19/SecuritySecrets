@@ -2,9 +2,9 @@ import { ArrowUpRight } from 'lucide-react'
 import BlogFilter from './blog-filter'
 import PageHeader from '@/components/page-header'
 import { getPostSummaries } from '@/lib/posts'
-import { MEDIUM_PROFILE_URL, MEDIUM_REVALIDATE } from '@/lib/medium'
+import { MEDIUM_PROFILE_URL } from '@/lib/medium'
 
-export const revalidate = MEDIUM_REVALIDATE
+export const revalidate = 3600 // same as MEDIUM_REVALIDATE; Next.js needs a literal here
 
 export const metadata = {
   title: 'Security Research',

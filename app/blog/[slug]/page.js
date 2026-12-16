@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { getAllPosts, getPostBySlug, getHeadings, markdownToHtml } from '@/lib/content'
-import { getMediumPosts, MEDIUM_REVALIDATE } from '@/lib/medium'
+import { getMediumPosts } from '@/lib/medium'
 import { getMediumPost, getPostSummaries, postHref, isExternalPost } from '@/lib/posts'
 import { Pill } from '@/components/pill'
 import PostCover from '@/components/post-cover'
@@ -12,7 +12,7 @@ import JsonLd from '@/components/json-ld'
 import { AUTHOR, SITE_NAME, absoluteUrl } from '@/lib/site'
 
 // Medium stories are re-checked hourly; new ones render on first visit.
-export const revalidate = MEDIUM_REVALIDATE
+export const revalidate = 3600 // same as MEDIUM_REVALIDATE; Next.js needs a literal here
 
 export async function generateStaticParams() {
   const medium = (await getMediumPosts()).filter((p) => p.full)
@@ -36,7 +36,7 @@ async function loadArticle(slug) {
 }
 
 export async function generateMetadata({ params }) {
-  const post = await loadArticle(params.slug)
+  const post = await loadArticle((await params).slug)
   if (!post) return {}
   return {
     title: post.title,
@@ -56,7 +56,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function BlogPost({ params }) {
-  const post = await loadArticle(params.slug)
+  const post = await loadArticle((await params).slug)
   if (!post) return notFound()
   const fromMedium = post.source === 'medium'
   const related = (await getPostSummaries()).filter((p) => p.slug !== post.slug).slice(0, 3)
