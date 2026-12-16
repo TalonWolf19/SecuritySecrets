@@ -17,6 +17,9 @@ function rfc822(date) {
   return d.toUTCString()
 }
 
+// Built once per deployment; the content files aren't available at request time.
+export const dynamic = 'force-static'
+
 export async function GET() {
   const posts = getAllPosts()
   const buildDate = posts[0]?.date ? rfc822(posts[0].date) : rfc822(new Date())

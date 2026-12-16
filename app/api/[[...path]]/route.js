@@ -1,98 +1,101 @@
+import { randomUUID } from 'crypto'
 import { NextResponse } from 'next/server'
 import { MongoClient } from 'mongodb'
-import { v4 as uuidv4 } from 'uuid'
-import { sendContactEmails } from '@/lib/email'
+import { sendContactEmail } from '@/lib/email'
+import {
+  FormError, assertHuman, assertSameOrigin, clientIp, isBot, parseContact, parseNewsletter, readForm, withinLimit,
+} from '@/lib/form-security'
 
-let cachedClient = null
+const HOUR = 60 * 60 * 1000
+const PER_VISITOR = { contact: { max: 5, windowMs: HOUR }, newsletter: { max: 10, windowMs: HOUR } }
+// Caps notification emails across all visitors, so a flood can't use up the Resend quota.
+const ALL_EMAILS = { max: 50, windowMs: 24 * HOUR }
+
+let connection = null
 async function getDb() {
-  if (!cachedClient) {
-    cachedClient = new MongoClient(process.env.MONGO_URL)
-    await cachedClient.connect()
+  if (!process.env.MONGO_URL) throw new Error('MONGO_URL is not set')
+  connection ??= new MongoClient(process.env.MONGO_URL, { serverSelectionTimeoutMS: 8000 }).connect()
+  try {
+    return (await connection).db(process.env.DB_NAME || 'security_secrets')
+  } catch (err) {
+    connection = null // try again on the next request
+    throw err
   }
-  const dbName = process.env.DB_NAME || 'security_secrets'
-  return cachedClient.db(dbName)
 }
 
-function json(data, status = 200) {
-  return NextResponse.json(data, { status })
+const json = (data, status = 200) =>
+  NextResponse.json(data, { status, headers: { 'Cache-Control': 'no-store' } })
+
+const endpoint = (req) => new URL(req.url).pathname.replace(/^\/api\/?/, '').replace(/\/$/, '')
+
+async function assertWithinLimit(db, name, ip) {
+  if (!(await withinLimit(db, name, ip, PER_VISITOR[name]))) {
+    throw new FormError(429, 'Too many requests. Please try again in an hour.')
+  }
 }
 
-function route(req) {
-  const url = new URL(req.url)
-  const parts = url.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean)
-  return parts
+async function contact(req) {
+  const body = await readForm(req)
+  if (isBot(body)) return json({ ok: true })
+  const message = parseContact(body)
+  const ip = clientIp(req)
+  await assertHuman(body.turnstileToken, ip)
+
+  const db = await getDb()
+  await assertWithinLimit(db, 'contact', ip)
+  const messages = db.collection('contact_messages')
+  const id = randomUUID()
+  await messages.insertOne({ id, ...message, createdAt: new Date().toISOString() })
+
+  // The message is saved, so an email problem is logged rather than shown to the visitor.
+  try {
+    if (!(await withinLimit(db, 'contact-email', 'everyone', ALL_EMAILS))) throw new Error('Daily email cap reached')
+    await sendContactEmail(message)
+  } catch (err) {
+    console.error('Contact email failed', id, err)
+    await messages
+      .updateOne({ id }, { $set: { email_sent: false, email_error: String(err?.message || err) } })
+      .catch((e) => console.error('Could not record the email failure', id, e))
+  }
+  return json({ ok: true })
 }
+
+async function newsletter(req) {
+  const body = await readForm(req)
+  if (!isBot(body)) {
+    const { email } = parseNewsletter(body)
+    const db = await getDb()
+    await assertWithinLimit(db, 'newsletter', clientIp(req))
+    await db.collection('newsletter').updateOne(
+      { email },
+      { $setOnInsert: { id: randomUUID(), createdAt: new Date().toISOString() } },
+      { upsert: true }
+    )
+  }
+  // Plain form posts (no JavaScript) go back to the home page.
+  if ((req.headers.get('accept') || '').includes('text/html')) {
+    return new NextResponse(null, { status: 303, headers: { Location: '/?subscribed=1' } })
+  }
+  return json({ ok: true })
+}
+
+const POST_ROUTES = new Map([['contact', contact], ['newsletter', newsletter]])
 
 export async function GET(req) {
-  const parts = route(req)
-  if (parts.length === 0) return json({ message: 'Security Secrets API — ok', status: 'healthy' })
-  if (parts[0] === 'health') return json({ ok: true })
+  const path = endpoint(req)
+  if (path === '' || path === 'health') return json({ ok: true })
   return json({ error: 'Not found' }, 404)
 }
 
 export async function POST(req) {
-  const parts = route(req)
-  const contentType = req.headers.get('content-type') || ''
-  let body = {}
+  const handler = POST_ROUTES.get(endpoint(req))
+  if (!handler) return json({ error: 'Not found' }, 404)
   try {
-    if (contentType.includes('application/json')) body = await req.json()
-    else if (contentType.includes('form')) {
-      const form = await req.formData()
-      body = Object.fromEntries(form.entries())
-    }
-  } catch {}
-
-  try {
-    const db = await getDb()
-
-    if (parts[0] === 'contact') {
-      const { name, email, subject, message } = body || {}
-      if (!name || !email || !message) return json({ error: 'name, email, and message are required' }, 400)
-      const doc = {
-        id: uuidv4(),
-        name, email, subject: subject || '',
-        message,
-        createdAt: new Date().toISOString(),
-      }
-      await db.collection('contact_messages').insertOne(doc)
-
-      // Fire off notification + auto-reply via Resend. Non-fatal if email fails —
-      // message is already saved in DB, so nothing is lost.
-      let email_result = { notified: false, autoReplied: false, errors: [] }
-      try {
-        email_result = await sendContactEmails({ name, email, subject, message })
-      } catch (e) {
-        console.error('sendContactEmails threw', e)
-        email_result.errors.push(String(e?.message || e))
-      }
-      if (email_result.errors.length) {
-        await db.collection('contact_messages').updateOne(
-          { id: doc.id },
-          { $set: { email_errors: email_result.errors, email_sent: email_result.notified } }
-        )
-      }
-      return json({ ok: true, id: doc.id, email: email_result })
-    }
-
-    if (parts[0] === 'newsletter') {
-      const { email } = body || {}
-      if (!email) return json({ error: 'email required' }, 400)
-      const existing = await db.collection('newsletter').findOne({ email })
-      if (!existing) {
-        await db.collection('newsletter').insertOne({ id: uuidv4(), email, createdAt: new Date().toISOString() })
-      }
-      // Respond with JSON OR redirect for non-AJAX form posts
-      const accept = req.headers.get('accept') || ''
-      if (accept.includes('text/html')) {
-        const origin = new URL(req.url).origin
-        return NextResponse.redirect(`${origin}/?subscribed=1`, 303)
-      }
-      return json({ ok: true })
-    }
-
-    return json({ error: 'Not found' }, 404)
+    assertSameOrigin(req)
+    return await handler(req)
   } catch (err) {
+    if (err instanceof FormError) return json({ error: err.message }, err.status)
     console.error('API error', err)
-    return json({ error: 'Internal server error' }, 500)
+    return json({ error: 'Something went wrong' }, 500)
   }
 }

@@ -13,10 +13,10 @@ export default function NewsletterForm() {
 
   const onSubmit = async (e) => {
     e.preventDefault()
-    const email = new FormData(e.currentTarget).get('email')
+    const data = Object.fromEntries(new FormData(e.currentTarget))
     setStatus('sending')
     try {
-      const res = await fetch('/api/newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) })
+      const res = await fetch('/api/newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       setStatus(res.ok ? 'done' : 'error')
     } catch {
       setStatus('error')
@@ -40,6 +40,7 @@ export default function NewsletterForm() {
           id="nl-email"
           name="email"
           type="email"
+          maxLength={254}
           required
           autoComplete="email"
           placeholder="you@email.com"
@@ -48,6 +49,11 @@ export default function NewsletterForm() {
         <button type="submit" disabled={status === 'sending'} className="min-h-12 px-6 rounded-full bg-signal text-void font-medium hover:bg-[#5CEFFF] transition-colors disabled:opacity-60">
           {status === 'sending' ? 'Subscribing…' : 'Subscribe'}
         </button>
+      </div>
+      {/* Bait for bots: hidden from people and screen readers. */}
+      <div hidden>
+        <label htmlFor="nl-website">Leave this empty</label>
+        <input id="nl-website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
       <p role="status" aria-live="polite" className="mt-3 min-h-6 text-sm text-alert">
         {status === 'error' && 'That didn’t go through. Please try again in a moment.'}

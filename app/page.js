@@ -8,14 +8,13 @@ import NewsletterForm from '@/components/newsletter-form'
 import { Pill } from '@/components/pill'
 import { getAllProjects } from '@/lib/content'
 import { getPostSummaries, postHref, isExternalPost } from '@/lib/posts'
-import { MEDIUM_REVALIDATE } from '@/lib/medium'
 import { learningPaths, withTiers } from '@/content/learning-paths'
 import { profile } from '@/content/profile'
 
 export const metadata = { alternates: { canonical: '/' } }
 
 // Picks up new Medium stories hourly.
-export const revalidate = MEDIUM_REVALIDATE
+export const revalidate = 3600 // same as MEDIUM_REVALIDATE; Next.js needs a literal here
 
 const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '')
 

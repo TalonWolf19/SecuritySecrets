@@ -15,7 +15,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }) {
-  const p = getProjectBySlug(params.slug)
+  const p = getProjectBySlug((await params).slug)
   if (!p) return {}
   const url = `/portfolio/${p.slug}`
   return {
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }) {
 const attackUrl = (id) => `https://attack.mitre.org/${id.startsWith('TA') ? 'tactics' : 'techniques'}/${id.replace('.', '/')}/`
 
 export default async function ProjectPage({ params }) {
-  const project = getProjectBySlug(params.slug)
+  const project = getProjectBySlug((await params).slug)
   if (!project) return notFound()
 
   // Each `##` section becomes a numbered step. A case study without sections renders as one body.
