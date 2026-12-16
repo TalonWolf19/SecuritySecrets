@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Send, Check } from 'lucide-react'
+import { Button } from '@/components/button'
 
 export default function ContactForm() {
   const [state, setState] = useState({ name: '', email: '', subject: '', message: '' })
@@ -29,53 +30,50 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate={false}>
       <div>
-        <h2 className="text-2xl font-semibold text-white">Send a message</h2>
-        <p className="text-sm text-slate-400 mt-1">I reply to all serious inquiries within 2 business days.</p>
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">Send a message</h2>
+        <p className="mt-2 text-dim">I reply to all serious inquiries within 2 business days.</p>
       </div>
-      <div className="grid sm:grid-cols-2 gap-4">
-        <Field label="Name" name="name" value={state.name} onChange={onChange} required />
-        <Field label="Email" name="email" type="email" value={state.email} onChange={onChange} required />
+      <div className="grid sm:grid-cols-2 gap-5">
+        <Field label="Name" name="name" autoComplete="name" value={state.name} onChange={onChange} required />
+        <Field label="Email" name="email" type="email" autoComplete="email" value={state.email} onChange={onChange} required />
       </div>
       <Field label="Subject" name="subject" value={state.subject} onChange={onChange} required />
       <div className="flex flex-col gap-2">
-        <label className="text-xs uppercase tracking-wider text-slate-500">Message</label>
+        <label htmlFor="contact-message" className="label">Message</label>
         <textarea
+          id="contact-message"
           name="message"
           value={state.message}
           onChange={onChange}
           required
-          rows={6}
-          className="w-full rounded-2xl bg-white/[0.03] border border-white/10 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-400/50 focus:bg-white/[0.05] transition resize-none"
+          rows={7}
+          className={`${fieldClass} py-3 resize-y`}
           placeholder="Tell me what's on your mind..."
         />
       </div>
-      <div className="flex items-center justify-between gap-3 pt-2">
-        <div className="text-xs">
-          {status === 'sent' && <span className="text-emerald-400 inline-flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Message sent — I'll get back to you soon.</span>}
-          {status === 'error' && <span className="text-rose-400">{error || 'Something went wrong.'}</span>}
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+        <div className="text-base" role="status" aria-live="polite">
+          {status === 'sent' && <span className="text-safe inline-flex items-center gap-1.5"><Check className="w-4 h-4" aria-hidden="true" /> Message sent. I&apos;ll get back to you soon.</span>}
+          {status === 'error' && <span className="text-alert">{error || 'Something went wrong.'} Please try again.</span>}
         </div>
-        <button
-          type="submit"
-          disabled={status === 'sending'}
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#4F8EF7] to-[#9B59F5] text-sm font-medium text-white shadow-lg shadow-violet-500/20 hover:-translate-y-0.5 transition disabled:opacity-60"
-        >
-          {status === 'sending' ? 'Sending…' : 'Send message'} <Send className="w-4 h-4" />
-        </button>
+        <Button type="submit" disabled={status === 'sending'}>
+          {status === 'sending' ? 'Sending…' : 'Send message'} <Send className="w-4 h-4" aria-hidden="true" />
+        </Button>
       </div>
     </form>
   )
 }
 
-function Field({ label, ...props }) {
+const fieldClass = 'w-full rounded-xl bg-void/70 border border-line px-4 text-base text-fg placeholder:text-dim/70 transition-colors hover:border-dim/40 focus:outline-none focus-visible:border-signal focus-visible:ring-2 focus-visible:ring-signal/30'
+
+function Field({ label, name, ...props }) {
+  const id = `contact-${name}`
   return (
     <div className="flex flex-col gap-2">
-      <label className="text-xs uppercase tracking-wider text-slate-500">{label}</label>
-      <input
-        {...props}
-        className="w-full h-11 rounded-2xl bg-white/[0.03] border border-white/10 px-4 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-400/50 focus:bg-white/[0.05] transition"
-      />
+      <label htmlFor={id} className="label">{label}</label>
+      <input id={id} name={name} {...props} className={`${fieldClass} min-h-12`} />
     </div>
   )
 }

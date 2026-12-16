@@ -17,7 +17,25 @@ module.exports = {
     		}
     	},
     	extend: {
+    		fontFamily: {
+    			display: ['var(--font-space-grotesk)', 'system-ui', 'sans-serif'],
+    			sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+    			mono: ['var(--font-jetbrains-mono)', 'ui-monospace', 'monospace']
+    		},
     		colors: {
+    			// Cyberverse design tokens
+    			void: '#050816',      // primary background
+    			deep: '#0B1120',      // secondary background
+    			surface: '#111827',   // raised surfaces
+    			line: '#1E293B',      // hairline borders
+    			signal: '#00E5FF',    // primary accent (cyan)
+    			pulse: '#8B5CF6',     // secondary accent (violet): fills, lines, large text
+    			'pulse-soft': '#A78BFA', // violet for small text (passes AA on void)
+    			safe: '#22C55E',      // success
+    			alert: '#FB7185',     // errors, advanced level
+    			amber: { DEFAULT: '#FBBF24' },
+    			fg: '#F8FAFC',        // primary text
+    			dim: '#94A3B8',       // muted text
     			border: 'hsl(var(--border))',
     			input: 'hsl(var(--input))',
     			ring: 'hsl(var(--ring))',
