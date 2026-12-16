@@ -132,6 +132,10 @@
 .prose-cyber li { margin: .45em 0; padding-left: .2em; }
 .prose-cyber li::marker { color: #64748B; }
 .prose-cyber hr { border-color: #1E293B; margin: 2.5em 0; }
+.prose-cyber img { display: block; max-width: 100%; height: auto; border-radius: 12px; border: 1px solid #1E293B; }
+.prose-cyber figure { margin: 2em 0; }
+.prose-cyber p > img { margin: 1.5em 0; }
+.prose-cyber figcaption { margin-top: .7em; text-align: center; font-size: 14px; color: #94A3B8; }
 .prose-cyber :not(pre) > code {
   font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
   font-size: .86em; color: #E2E8F0;

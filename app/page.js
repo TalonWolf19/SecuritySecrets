@@ -6,16 +6,21 @@ import SectionHeading from '@/components/section-heading'
 import PostCover from '@/components/post-cover'
 import NewsletterForm from '@/components/newsletter-form'
 import { Pill } from '@/components/pill'
-import { getAllPosts, getAllProjects } from '@/lib/content'
+import { getAllProjects } from '@/lib/content'
+import { getPostSummaries, postHref, isExternalPost } from '@/lib/posts'
+import { MEDIUM_REVALIDATE } from '@/lib/medium'
 import { learningPaths, withTiers } from '@/content/learning-paths'
 import { profile } from '@/content/profile'
 
 export const metadata = { alternates: { canonical: '/' } }
 
+// Picks up new Medium stories hourly.
+export const revalidate = MEDIUM_REVALIDATE
+
 const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '')
 
-export default function HomePage() {
-  const posts = getAllPosts()
+export default async function HomePage() {
+  const posts = await getPostSummaries()
   const projects = getAllProjects()
   const [lead, ...morePosts] = posts
   const caseStudy = projects.find((p) => p.code.length) || projects[0]
@@ -115,30 +120,30 @@ export default function HomePage() {
             </div>
 
             <div className="mt-14 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-              <Link href={`/blog/${lead.slug}`} className="reveal group glass glass-hover rounded-3xl overflow-hidden flex flex-col">
+              <PostLink post={lead} className="reveal group glass glass-hover rounded-3xl overflow-hidden flex flex-col">
                 <div className="relative aspect-[16/8] overflow-hidden">
-                  <PostCover slug={lead.slug} category={lead.category} className="absolute inset-0 w-full h-full transition-transform duration-700 group-hover:scale-[1.03]" />
+                  <PostCover slug={lead.slug} category={lead.category} image={lead.thumb} className="absolute inset-0 w-full h-full transition-transform duration-700 group-hover:scale-[1.03]" />
                 </div>
                 <div className="p-7 sm:p-9">
                   <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-dim">
-                    <Pill variant="signal">{lead.category}</Pill><span>{fmt(lead.date)}</span><span aria-hidden="true">·</span><span>{lead.readTime}</span>
+                    <Pill variant="signal">{lead.category}</Pill><span>{fmt(lead.date)}</span>{lead.readTime && <><span aria-hidden="true">·</span><span>{lead.readTime}</span></>}
                   </div>
                   <h3 className="mt-4 font-display text-2xl sm:text-3xl font-semibold leading-tight group-hover:text-signal transition-colors">{lead.title}</h3>
                   <p className="mt-3 text-dim leading-relaxed">{lead.excerpt}</p>
                 </div>
-              </Link>
+              </PostLink>
 
               <ul className="grid gap-6">
                 {morePosts.slice(0, 2).map((p, i) => (
                   <li key={p.slug} className="reveal" style={{ '--d': `${(i + 1) * 100}ms` }}>
-                    <Link href={`/blog/${p.slug}`} className="group glass glass-hover h-full rounded-3xl overflow-hidden grid grid-cols-[120px_1fr] sm:grid-cols-[160px_1fr]">
-                      <div className="relative overflow-hidden"><PostCover slug={p.slug} category={p.category} className="absolute inset-0 w-full h-full" /></div>
+                    <PostLink post={p} className="group glass glass-hover h-full rounded-3xl overflow-hidden grid grid-cols-[120px_1fr] sm:grid-cols-[160px_1fr]">
+                      <div className="relative overflow-hidden"><PostCover slug={p.slug} category={p.category} image={p.thumb} className="absolute inset-0 w-full h-full" /></div>
                       <div className="p-5 sm:p-6">
-                        <p className="font-mono text-xs text-dim">{p.category} · {p.readTime}</p>
+                        <p className="font-mono text-xs text-dim">{[p.category, p.readTime].filter(Boolean).join(' · ')}</p>
                         <h3 className="mt-2 font-display text-lg font-semibold leading-snug group-hover:text-signal transition-colors">{p.title}</h3>
                         <p className="mt-2 text-sm text-dim line-clamp-2">{p.excerpt}</p>
                       </div>
-                    </Link>
+                    </PostLink>
                   </li>
                 ))}
               </ul>
@@ -234,6 +239,18 @@ export default function HomePage() {
       </section>
     </>
   )
+}
+
+// Members-only Medium stories open on Medium; everything else has a page on this site.
+function PostLink({ post, className, children }) {
+  if (isExternalPost(post)) {
+    return (
+      <a href={postHref(post)} target="_blank" rel="noreferrer" className={className}>
+        {children}<span className="sr-only"> (opens on Medium in a new tab)</span>
+      </a>
+    )
+  }
+  return <Link href={postHref(post)} className={className}>{children}</Link>
 }
 
 // Mini skill tree used on the path cards: one dot per topic, rows by tier.
