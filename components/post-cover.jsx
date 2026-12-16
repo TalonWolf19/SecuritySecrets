@@ -43,7 +43,12 @@ const network = (c, seed) => {
   )
 }
 
-export default function PostCover({ slug, category = '', className = '', title }) {
+export default function PostCover({ slug, category = '', className = '', title, image }) {
+  // Posts with their own artwork (Medium stories) use it; the rest get a generated scene.
+  if (image) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={image} alt={title || ''} loading="lazy" decoding="async" className={`${className} object-cover`} />
+  }
   const seed = hash(slug)
   const key = category.toLowerCase()
   const accent = key.includes('phish') ? '#00E5FF' : key.includes('password') ? '#A78BFA' : key.includes('brows') ? '#22C55E' : '#00E5FF'
