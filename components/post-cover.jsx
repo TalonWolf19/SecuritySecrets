@@ -43,11 +43,21 @@ const network = (c, seed) => {
   )
 }
 
-export default function PostCover({ slug, category = '', className = '', title, image }) {
+export default function PostCover({ slug, category = '', className = '', title, image, priority = false }) {
   // Posts with their own artwork (Medium stories) use it; the rest get a generated scene.
+  // `priority` is for the cover at the top of an article: load it at once instead of lazily.
   if (image) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={image} alt={title || ''} loading="lazy" decoding="async" className={`${className} object-cover`} />
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={image}
+        alt={title || ''}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : undefined}
+        decoding="async"
+        className={`${className} object-cover`}
+      />
+    )
   }
   const seed = hash(slug)
   const key = category.toLowerCase()

@@ -114,7 +114,7 @@ export default async function BlogPost({ params }) {
             </div>
 
             <div className="rise mt-12 relative aspect-[16/7] rounded-3xl overflow-hidden border border-line bg-deep" style={{ '--d': '280ms' }}>
-              <PostCover slug={post.slug} category={post.category} image={post.cover} className="absolute inset-0 w-full h-full" />
+              <PostCover slug={post.slug} category={post.category} image={post.cover} priority className="absolute inset-0 w-full h-full" />
             </div>
           </div>
         </header>
